@@ -1,0 +1,18 @@
+node_modules/
+
+# Build output (npm run build / npm run package)
+extension/dist/
+releases/
+*.zip
+
+# Local settings
+.env
+.env.*
+!.env.example
+.claude/
+
+# Separate repo: https://github.com/DreamyMonk/mera-backend
+web/
+
+# Original artwork; the icons Mira uses are in extension/icons
+img/

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mira</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="icons/mira-puppy.png" alt="" aria-hidden="true">
+    <div class="ws">
+      <span class="brand-name">Mira</span>
+      <div class="bizbar hidden" id="bizbar">
+        <span class="biz-current" id="biz-current" aria-hidden="true"></span>
+        <select id="biz-select" aria-label="Business"></select>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <span class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Ready</span></span>
+    </div>
+    <span class="usage-mini" id="usage-mini"></span>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" data-view="chat" role="tab" aria-label="Chat" title="Chat">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 20 12z"/></svg>
+      </button>
+      <button class="tab" data-view="vault" role="tab" aria-label="Passwords" title="Passwords">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+      <button class="tab" data-view="settings" role="tab" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Chat -->
+  <section id="view-chat" class="view active">
+    <div id="messages" class="messages">
+      <div class="empty" id="empty-state">
+        <h2>What should we work on?</h2>
+        <p class="empty-sub">Start with one of these, or describe what you need.</p>
+        <div class="examples"></div>
+      </div>
+    </div>
+
+    <div id="history" class="drawer hidden" role="dialog" aria-label="Chat history">
+      <div class="drawer-head">
+        <h3>Chats</h3>
+        <div class="row">
+          <button type="button" id="history-new" class="primary small">New chat</button>
+          <button type="button" id="history-close" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
+
+    <div id="quick-menu" class="quick-menu hidden" role="menu" aria-label="Quick actions"></div>
+
+    <form id="composer" class="composer">
+      <div class="composer-box">
+        <textarea id="input" rows="1" placeholder="Ask Mira anything" aria-label="Message Mira"></textarea>
+        <div class="composer-row">
+          <button type="button" id="new-chat" class="icon-btn" title="New chat" aria-label="New chat">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" id="open-history" class="icon-btn" title="Chat history" aria-label="Chat history">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>
+          </button>
+          <button type="button" id="quick" class="icon-btn" title="Quick actions" aria-label="Quick actions" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13.5h6.5L10.5 21 19 10.5h-6.5L13 3z"/></svg>
+          </button>
+          <span class="spacer"></span>
+          <div class="mode" role="radiogroup" aria-label="Action mode">
+            <span class="mode-thumb" aria-hidden="true"></span>
+            <button type="button" class="mode-btn" data-mode="suggest" role="radio" title="Mira asks before every action">Suggest</button>
+            <button type="button" class="mode-btn" data-mode="auto" role="radio" title="Mira acts on its own, but still asks before payments">Auto</button>
+          </div>
+          <button type="button" id="stop" class="round-btn stop hidden" title="Stop" aria-label="Stop">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          </button>
+          <button type="submit" id="send" class="round-btn send" title="Send" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Password vault -->
+  <section id="view-vault" class="view">
+    <div id="vault-setup" class="card hidden">
+      <h3>Create your vault</h3>
+      <p class="muted">Logins are encrypted with a master password and stored only on this device. Mira's AI never sees them. If you forget the master password, the vault can't be recovered.</p>
+      <input id="vault-new-pass" type="password" placeholder="Master password (min 10 characters)" autocomplete="new-password">
+      <input id="vault-new-pass2" type="password" placeholder="Repeat master password" autocomplete="new-password">
+      <button id="vault-create" class="primary">Create vault</button>
+    </div>
+
+    <div id="vault-locked" class="card hidden">
+      <h3>Vault locked</h3>
+      <input id="vault-pass" type="password" placeholder="Master password" autocomplete="current-password">
+      <button id="vault-unlock" class="primary">Unlock</button>
+    </div>
+
+    <div id="vault-open" class="hidden">
+      <div class="row space">
+        <h3>Saved logins</h3>
+        <button id="vault-lock" class="ghost small">Lock</button>
+      </div>
+      <ul id="vault-list" class="vault-list"></ul>
+      <details class="card" id="vault-add">
+        <summary>Add a login</summary>
+        <input id="entry-site" type="url" placeholder="Site, e.g. https://ads.google.com">
+        <button id="entry-use-tab" class="ghost small" type="button">Use current tab</button>
+        <input id="entry-user" type="text" placeholder="Username or email" autocomplete="off">
+        <input id="entry-pass" type="password" placeholder="Password" autocomplete="new-password">
+        <button id="entry-save" class="primary">Save login</button>
+      </details>
+    </div>
+    <p id="vault-msg" class="msg"></p>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view">
+    <nav class="subnav" role="tablist" aria-label="Settings sections">
+      <button class="subtab active" data-section="workspace" role="tab">Workspace</button>
+      <button class="subtab" data-section="autopilot" role="tab">Autopilot</button>
+      <button class="subtab" data-section="assistant" role="tab">Assistant</button>
+      <button class="subtab" data-section="account" role="tab">Account</button>
+    </nav>
+
+    <div class="section" data-section="account">
+    <div class="card" id="account-card">
+      <div class="row space">
+        <h3>Account</h3>
+        <span class="plan-badge" id="acct-plan"></span>
+      </div>
+      <p class="acct-email" id="acct-email"></p>
+      <div class="usage">
+        <div class="usage-bar"><span id="acct-usage-fill"></span></div>
+        <p class="muted small" id="acct-usage-text"></p>
+      </div>
+      <div class="row">
+        <button id="acct-manage" class="ghost small">Manage account &amp; plan</button>
+        <button id="acct-signout" class="ghost small">Sign out</button>
+      </div>
+    </div>
+
+    </div>
+
+    <div class="section active" data-section="workspace">
+    <div class="card">
+      <h3>How you work</h3>
+      <select id="set-role" aria-label="How you work">
+        <option value="owner">I run my own business</option>
+        <option value="agency">I run an agency with clients</option>
+        <option value="freelancer">I'm a freelance marketer</option>
+        <option value="in_house">I'm a marketer at a company</option>
+      </select>
+      <p class="muted small">Agencies and freelancers get a workspace per client, with its own chats, notes and routines.</p>
+    </div>
+
+    <div class="card">
+      <h3 id="biz-title">This business</h3>
+      <label for="biz-name" id="biz-name-label">Name</label>
+      <input id="biz-name" type="text" maxlength="80">
+      <label for="biz-type">Type of business</label>
+      <select id="biz-type"></select>
+      <label for="biz-website">Website</label>
+      <input id="biz-website" type="text" maxlength="300" placeholder="example.com">
+      <label for="set-about">About</label>
+      <textarea id="set-about" rows="4" placeholder="What it sells or offers, to whom, where, prices, monthly ad budget…"></textarea>
+      <label for="biz-goals">Goals</label>
+      <textarea id="biz-goals" rows="2" placeholder="e.g. 30 booked calls a month under $60 per lead, or ROAS above 3"></textarea>
+      <label>Marketing channels</label>
+      <div class="channel-chips" id="biz-channels"></div>
+      <label for="biz-competitors">Competitors (names or websites, one per line)</label>
+      <textarea id="biz-competitors" rows="2" spellcheck="false"></textarea>
+      <p class="muted small">Mira reads this at the start of every new chat.</p>
+      <button id="about-save" class="primary">Save</button>
+      <p id="about-msg" class="msg"></p>
+    </div>
+
+    </div>
+
+    <div class="section" data-section="assistant">
+    <div class="card">
+      <h3>Behaviour</h3>
+      <label class="switch-row">
+        <input id="set-cursor" type="checkbox">
+        <span>Show Mira's cursor and typing on the page while it works</span>
+      </label>
+
+
+      <label for="set-steps">Max actions per task</label>
+      <input id="set-steps" type="number" min="5" max="200">
+
+      <button id="set-save" class="primary">Save settings</button>
+      <p id="set-msg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Proactive insights</h3>
+      <label class="switch-row">
+        <input id="set-proactive" type="checkbox">
+        <span>Look at my business pages on its own and flag problems or opportunities</span>
+      </label>
+      <p class="muted small">When you stay on one of the sites below for a few seconds, Mira takes a quick read-only look (a screenshot and the page text are sent to Claude). It never clicks anything on its own. Sign-in pages are skipped.</p>
+
+      <label for="set-sites">My business sites (one per line)</label>
+      <textarea id="set-sites" rows="6" spellcheck="false"></textarea>
+
+      <label for="set-cap">Max quick looks per day</label>
+      <input id="set-cap" type="number" min="0" max="200">
+
+      <label for="set-daily">Daily check-in pages (one URL per line)</label>
+      <textarea id="set-daily" rows="4" spellcheck="false" placeholder="https://analytics.google.com&#10;https://adsmanager.facebook.com/adsmanager/manage/campaigns"></textarea>
+      <p class="muted small">Once a day, Mira offers to review these and brief you on what needs attention.</p>
+
+      <button id="set-save-proactive" class="primary">Save</button>
+      <p id="proactive-msg" class="msg"></p>
+    </div>
+
+    </div>
+
+    <div class="section" data-section="autopilot">
+    <div class="card" id="autopilot-card">
+      <div class="row space">
+        <h3>Autopilot</h3>
+        <span class="ap-status" id="ap-status"></span>
+      </div>
+      <p class="muted small">Mira runs your routines on a schedule in a hidden background tab. It checks your pages, acts only within the limits you set, and leaves you a report with what changed.</p>
+      <label class="switch-row">
+        <input id="ap-enabled" type="checkbox">
+        <span>Turn on Autopilot</span>
+      </label>
+      <label for="ap-sites">Allowed sites (one per line)</label>
+      <textarea id="ap-sites" rows="3" spellcheck="false" placeholder="analytics.google.com&#10;facebook.com&#10;ads.google.com"></textarea>
+      <p class="muted small">Autopilot never opens or acts on any other site. A domain includes its subdomains.</p>
+      <label for="ap-alerts">Desktop alerts</label>
+      <select id="ap-alerts">
+        <option value="urgent">Urgent findings only</option>
+        <option value="attention">Anything that needs attention</option>
+        <option value="off">Off</option>
+      </select>
+      <button id="ap-save" class="primary">Save Autopilot settings</button>
+      <p id="ap-msg" class="msg"></p>
+
+      <div class="subhead">
+        <h4>Routines</h4>
+        <button id="ap-add" class="ghost small">Add routine</button>
+      </div>
+      <ul id="ap-list" class="ap-list"></ul>
+
+      <div id="ap-editor" class="ap-editor hidden">
+        <label for="ap-template">Start from</label>
+        <select id="ap-template">
+          <option value="">Custom routine</option>
+          <option value="weekly">Weekly marketing report</option>
+          <option value="ads">Ads health</option>
+          <option value="leads">Leads &amp; bookings</option>
+          <option value="seo">SEO &amp; website health</option>
+          <option value="competitors">Competitor ads watch</option>
+          <option value="social">Social media check</option>
+          <option value="orders">Orders &amp; fulfillment (stores)</option>
+          <option value="store">Store health (stores)</option>
+          <option value="reviews">Reviews &amp; customer messages</option>
+        </select>
+        <label for="ap-name">Name</label>
+        <input id="ap-name" type="text" maxlength="60" placeholder="e.g. Ads health">
+        <label for="ap-every">Run every</label>
+        <select id="ap-every">
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">hour</option>
+          <option value="120">2 hours</option>
+          <option value="240">4 hours</option>
+          <option value="480">8 hours</option>
+          <option value="720">12 hours</option>
+          <option value="1440">day</option>
+          <option value="10080">week</option>
+        </select>
+        <label for="ap-pages">Pages to check (one URL per line)</label>
+        <textarea id="ap-pages" rows="3" spellcheck="false" placeholder="https://adsmanager.facebook.com/adsmanager/manage/campaigns"></textarea>
+        <label for="ap-goal">What should Mira watch for or do?</label>
+        <textarea id="ap-goal" rows="4" placeholder="e.g. Pause any ad set that spent over $50 today with no leads. Tell me if cost per lead rises more than 20%."></textarea>
+        <label>Allowed actions</label>
+        <div class="ap-actions">
+          <label class="switch-row"><input type="checkbox" checked disabled><span>Look, read and report (always on)</span></label>
+          <label class="switch-row"><input id="ap-click" type="checkbox"><span>Click buttons, links and tabs</span></label>
+          <label class="switch-row"><input id="ap-edit" type="checkbox"><span>Edit fields and settings (prices, budgets, text)</span></label>
+          <label class="switch-row"><input id="ap-risky" type="checkbox"><span>Sensitive actions: spend, publish, pause or activate, delete, send</span></label>
+          <label class="switch-row"><input id="ap-login" type="checkbox"><span>Sign in with my saved logins</span></label>
+        </div>
+        <p class="ap-warn hidden" id="ap-risky-warn">Mira will do these without asking. Use precise instructions, and start with a few runs where it only reports.</p>
+        <label for="ap-steps">Max actions per run</label>
+        <input id="ap-steps" type="number" min="5" max="60">
+        <label class="switch-row"><input id="ap-on" type="checkbox"><span>This routine is on</span></label>
+        <div class="row">
+          <button id="ap-editor-save" class="primary small">Save routine</button>
+          <button id="ap-editor-cancel" class="ghost small">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <div class="section" data-section="assistant">
+    <div class="card" id="memory-card">
+      <h3>Memory</h3>
+      <p class="muted small">Chats are saved on this device with their screenshots. Their text is also saved to your Mira account. Notes belong to the business selected at the top.</p>
+
+      <label class="switch-row">
+        <input id="mem-chats" type="checkbox">
+        <span>Remember my chats, and reopen the last one when I come back</span>
+      </label>
+      <label for="mem-days">Keep chat history for</label>
+      <select id="mem-days">
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+        <option value="365">1 year</option>
+        <option value="0">Forever</option>
+      </select>
+      <label class="switch-row">
+        <input id="mem-notes" type="checkbox">
+        <span>Let Mira save notes about my business (goals, facts, decisions, follow-ups)</span>
+      </label>
+      <p class="muted small">Changes apply from your next new chat.</p>
+      <button id="mem-save" class="primary">Save memory settings</button>
+      <p id="mem-msg" class="msg"></p>
+
+      <div class="subhead">
+        <h4>What Mira knows</h4>
+        <button id="notes-clear" class="ghost small">Clear all</button>
+      </div>
+      <ul id="notes-list" class="notes-list"></ul>
+      <div class="add-note">
+        <input id="note-text" type="text" placeholder="Teach Mira something, e.g. Our target cost per lead is $50">
+        <div class="row">
+          <select id="note-cat">
+            <option value="fact">Fact</option>
+            <option value="goal">Goal</option>
+            <option value="decision">Decision</option>
+          </select>
+          <button id="note-add" class="ghost small">Add note</button>
+        </div>
+      </div>
+
+      <div class="subhead">
+        <h4>Chat history</h4>
+        <button id="history-clear" class="ghost small">Delete all chats</button>
+      </div>
+      <p id="history-count" class="muted small"></p>
+    </div>
+    </div>
+  </section>
+
+  <!-- Shown until the extension is signed in to a Mira account -->
+  <div id="signin" class="signin hidden">
+    <div class="signin-card">
+      <div class="orb" aria-hidden="true"></div>
+      <h2>Welcome to Mira</h2>
+      <p>Sign in or create a free account to start working with your AI growth co-founder.</p>
+      <button id="signin-btn" class="primary big">Sign in or create account</button>
+      <p class="muted small" id="signin-note">A new tab opens at accounts.dreamymonk.xyz. Come back here when you're done.</p>
+    </div>
+  </div>
+
+  <!-- Shown once after sign-in: how the user works, then their first business or client -->
+  <div id="setup" class="signin hidden">
+    <div class="signin-card setup-card">
+      <div id="setup-role">
+        <h2>How do you work?</h2>
+        <p>Mira shapes its advice, reports and workspaces around this.</p>
+        <div class="role-list">
+          <button class="role-btn" data-role="owner"><span class="r-icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span><span><strong>I run my own business</strong><small>Store, services, local, SaaS…</small></span></button>
+          <button class="role-btn" data-role="agency"><span class="r-icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M14 19c.4-2 1.6-3.5 3-3.5s2.6 1.5 3 3.5"/></svg></span><span><strong>I run an agency</strong><small>A workspace for each client</small></span></button>
+          <button class="role-btn" data-role="freelancer"><span class="r-icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg></span><span><strong>I'm a freelance marketer</strong><small>A workspace for each client</small></span></button>
+          <button class="role-btn" data-role="in_house"><span class="r-icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16V11M12 16V7M17 16v-3"/></svg></span><span><strong>I'm a marketer at a company</strong><small>Hit targets, report up</small></span></button>
+        </div>
+      </div>
+      <div id="setup-biz" class="hidden">
+        <h2 id="setup-biz-title">About your business</h2>
+        <p id="setup-biz-sub">A few details so Mira's advice fits. You can change them in Settings.</p>
+        <label for="setup-name" id="setup-name-label">Name</label>
+        <input id="setup-name" type="text" maxlength="80">
+        <label for="setup-type">Type of business</label>
+        <select id="setup-type"></select>
+        <label for="setup-website">Website</label>
+        <input id="setup-website" type="text" maxlength="300" placeholder="example.com">
+        <label for="setup-goals">Main goal</label>
+        <input id="setup-goals" type="text" maxlength="300" placeholder="e.g. More booked calls, or more online sales">
+        <p id="setup-msg" class="msg"></p>
+        <button id="setup-save" class="primary big">Start using Mira</button>
+        <button id="setup-skip" class="ghost small">Skip for now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

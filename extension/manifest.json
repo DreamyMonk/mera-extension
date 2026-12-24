@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Mira - AI Co-founder",
+  "version": "0.2.0",
+  "description": "Your AI growth co-founder: audits sites, checks tracking, spies on competitor ads, writes reports and posts for any business.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "tabGroups",
+    "debugger",
+    "scripting",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://accounts.dreamymonk.xyz/*",
+      "http://localhost:3000/*"
+    ]
+  },
+  "background": {
+    "service_worker": "dist/background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Mira",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  }
+}
