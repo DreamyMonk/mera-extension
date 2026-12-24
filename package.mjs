@@ -41,6 +41,7 @@ const walk = (dir) => {
 };
 walk("extension");
 zip.addFile("manifest.json", Buffer.from(`${JSON.stringify(store, null, 2)}\n`));
+zip.addFile("LICENSE", readFileSync("LICENSE"));
 
 mkdirSync("releases", { recursive: true });
 const out = `releases/mira-${manifest.version}.zip`;

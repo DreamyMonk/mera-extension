@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Mira is now open source under the AGPL-3.0.
+- The extension can be built for a backend on any domain with `MIRA_ACCOUNTS_URL`.
+
 ## 0.2.0 (2026-12-12)
 
 Mira now works for any business and any marketer, not only online stores.

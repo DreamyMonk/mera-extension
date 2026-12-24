@@ -8,7 +8,7 @@ Mira is a Chrome extension that lives in the browser's side panel. It gives grow
 
 It works for online stores, service businesses, local businesses, SaaS, B2B and creators, and for the people who market them: owners, agencies, freelancers and in-house marketers.
 
-This repo holds the extension. The server is in [DreamyMonk/mera-backend](https://github.com/DreamyMonk/mera-backend).
+Mira is open source under the [AGPL-3.0](LICENSE). This repo holds the extension. The server is in [DreamyMonk/mera-backend](https://github.com/DreamyMonk/mera-backend).
 
 - [What it does](#what-it-does)
 - [Setup](#setup)
@@ -17,6 +17,8 @@ This repo holds the extension. The server is in [DreamyMonk/mera-backend](https:
 - [How it works](#how-it-works)
 - [Safety and privacy](#safety-and-privacy)
 - [Known limits](#known-limits)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## What it does
 
@@ -64,7 +66,7 @@ Saved logins are encrypted on your device. Mira can fill them in on the exact si
 
 ## Setup
 
-You need Node.js 18 or later, Chrome 116 or later, and a running [Mira backend](https://github.com/DreamyMonk/mera-backend).
+You need Node.js 18 or later, Chrome 116 or later, and your own running [Mira backend](https://github.com/DreamyMonk/mera-backend) with a Firebase project and an AI API key (Anthropic by default).
 
 1. Install the dependencies:
 
@@ -76,7 +78,7 @@ You need Node.js 18 or later, Chrome 116 or later, and a running [Mira backend](
 
    | Variable | Purpose |
    | --- | --- |
-   | `MIRA_ACCOUNTS_URL` | Address of the Mira backend. Defaults to `https://accounts.dreamymonk.xyz`; use `http://localhost:3000` for local work. |
+   | `MIRA_ACCOUNTS_URL` | Address of your Mira backend, for example `https://accounts.example.com`, or `http://localhost:3000` for local work. If it's empty, the build uses `https://accounts.dreamymonk.xyz`. |
    | `FIREBASE_API_KEY` | Firebase web API key |
    | `FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
    | `FIREBASE_PROJECT_ID` | Firebase project ID |
@@ -89,6 +91,8 @@ You need Node.js 18 or later, Chrome 116 or later, and a running [Mira backend](
    ```bash
    npm run build
    ```
+
+   If your backend runs on another address, the build adds it to `externally_connectable` in `extension/manifest.json` so sign-in works there.
 
 4. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
 5. Mira opens a sign-in tab. Sign in, choose a plan and connect the extension.
@@ -123,11 +127,11 @@ flowchart LR
   Worker --> Tab["Mira's own tab"]
   Worker --> Device[("On this device:<br>chats, vault, settings")]
   Worker --> Backend["Mira backend"]
-  Backend --> Claude["Claude API"]
+  Backend --> AI["AI model API<br>(Claude by default)"]
   Backend --> Firestore[("Firestore:<br>account, notes, transcripts")]
 ```
 
-The side panel shows the chat and settings. The background worker runs the conversation, carries out Claude's browser actions and saves data. All Claude requests go through the backend, which holds the Anthropic API key, picks the model and applies each plan's monthly limit.
+The side panel shows the chat and settings. The background worker runs the conversation, carries out the AI's browser actions and saves data. All AI requests go through the backend, which holds the API key, picks the model and applies each plan's monthly limit.
 
 ```text
 extension/              What Chrome loads
@@ -155,6 +159,15 @@ package.mjs             Creates the store zip
 ```
 
 Mira uses Claude's browser toolset (`browser_toolset_20260801`). Clicks, typing and screenshots go through `chrome.debugger`. If another extension blocks that on a page, Mira switches to a compatibility mode with simulated events.
+
+### Use another AI API
+
+Mira comes set up for Claude, but you can connect any AI API you like. The API key and model live only in the backend, and the extension never talks to the AI provider directly.
+
+- **Claude, or a gateway that accepts the same requests:** change the backend settings. No code is needed.
+- **OpenAI, Gemini, a local model or anything else:** add an adapter in the backend that translates requests and streamed replies. The model must be able to read images and call tools, because Mira works from screenshots.
+
+The [backend README](https://github.com/DreamyMonk/mera-backend#use-another-ai-api) explains both. Only Claude has been tested.
 
 ### Permissions
 
@@ -200,6 +213,14 @@ Mira uses Claude's browser toolset (`browser_toolset_20260801`). Clicks, typing 
 - TikTok's ad library mostly lists ads shown in Europe.
 - There are no automated tests yet.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
 ## License
 
-No license has been chosen, so all rights are reserved.
+Copyright (C) 2026 DreamyMonk
+
+Mira is free software under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). You can use, change and share it, including commercially. If you distribute a changed version, or let people use one over a network, you must offer them its source code under the same license. It comes with no warranty.
+
+The Mira and OneAuth names, logos and artwork aren't covered by this license. See [TRADEMARKS.md](TRADEMARKS.md).

@@ -1377,6 +1377,7 @@ function renderAccount(acct) {
   currentAccount = acct;
   $("#signin").classList.toggle("hidden", !!acct.signedIn);
   $("#bizbar").classList.toggle("hidden", !acct.signedIn);
+  if (acct.accountsUrl) $("#signin-note").textContent = `A new tab opens at ${new URL(acct.accountsUrl).host}. Come back here when you're done.`;
   if (!acct.signedIn) return;
 
   const clients = isClientRole(acct.user?.role);

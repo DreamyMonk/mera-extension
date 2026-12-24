@@ -35,6 +35,20 @@ const config = {
 };
 if (!config.firebase.apiKey) console.warn("⚠ FIREBASE_API_KEY is not set: sign-in won't work. Copy .env.example to .env and fill it in.");
 
+// Sign-in only works from sites the manifest lists. Add this build's accounts
+// site when it runs on another address; the others stay (index.js only accepts
+// tokens from MIRA_ACCOUNTS_URL anyway).
+function allowAccountsSite() {
+  const file = "extension/manifest.json";
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  const pattern = `${new URL(config.accountsUrl).origin}/*`;
+  if (manifest.externally_connectable.matches.includes(pattern)) return;
+  manifest.externally_connectable.matches.push(pattern);
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`Added ${pattern} to externally_connectable in ${file}`);
+}
+allowAccountsSite();
+
 const options = {
   entryPoints: ["src/background/index.js"],
   outfile: "extension/dist/background.js",
